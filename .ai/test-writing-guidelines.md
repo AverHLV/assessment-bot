@@ -64,6 +64,29 @@ Read and reuse this support before introducing new helpers:
   patched clock functions, or injected failures. Examples include pre-creating the row that wins a race, making
   a collaborator raise `IntegrityError` or `TimeoutException`, and patching `asyncio.sleep`. Control the trigger while
   exercising the application's actual handling.
+- A duration computed by adding and subtracting floating-point timestamps, such as `deadline - time.time()`, can
+  differ from the configured value by roundoff even when the clock is frozen. The error depends on the timestamp's
+  magnitude, such as event-loop time, which changes between runs, so an exact comparison passes or fails by chance.
+  Compare such durations with `assertAlmostEqual` and an explicit `delta`, such as `delta=1e-6`, far below any
+  behavior-relevant difference. Keep exact equality for values copied unchanged or computed by the same expression
+  from the same inputs.
+- Keep factory values for a column with a database uniqueness constraint distinct among all rows that can coexist
+  under that constraint, including migration seeds and values set explicitly by fixtures or `setUpTestData`.
+  Django's per-test transaction rollback or table flush removes each test's rows, so rows of earlier tests do not
+  count. Random draws such as `factory.fuzzy.FuzzyText` or `factory.Faker` repeat by chance as more rows are
+  created, so generate such values with `factory.Sequence`, as `UserFactory` and `MediaFactory` do, or derive them
+  from `uuid4()`. A sequence tracks only values it generated, so when seeded or explicit values can share the column,
+  also give generated values a reserved prefix, such as `username{n}`, or a range that those values do not use.
+- Do not assume an order the specification does not define. Insertion order, for example, often holds only by chance
+  because PostgreSQL may return rows of an unordered query in any order. When the specification defines an order,
+  assert it at the public boundary, such as the response, the Discord message, or the return value. Otherwise compare
+  results without relying on their position, such as with `assertCountEqual` or by keying or sorting both the actual
+  and expected items by ID.
+- When a value's content decides which rows match, such as a search term or a filter value, set it and the compared
+  row values explicitly through factory arguments or fixtures. Do not derive it from generated data, such as the
+  first characters of a generated name: reserved prefixes and other factory changes can make unrelated rows match.
+  Create rows with explicit matching and nonmatching values so the test proves both inclusion and exclusion.
+  Looking up a factory-created row by its generated identifier stays deterministic and needs no explicit value.
 - Omit a specific rare race or timing-sensitive scenario only after inspecting existing helpers and ruling out
   applicable deterministic approaches with concrete code evidence or attempt results. Prefer that narrow gap to
   a flaky test. Calling a scenario "timing-sensitive" or noting that it uses concurrent code is not sufficient.

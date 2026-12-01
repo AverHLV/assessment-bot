@@ -17,6 +17,8 @@ and inspect the entire non-committed working tree to identify the task result sa
 - Write only the review artifact `.ai/reviews/review-<task-slug>.md`. Never edit, rename, format, stage, commit,
   stash, reset, restore, or otherwise change any other file.
 - Do not execute project code, tests, formatters, linters, migrations, or commands that change service state.
+- Do not run, start, or delegate the complete suite as part of verification, even when the review passes. Report
+  the pending run in `Notes` instead.
 - Do not create, recommend, or require checks that depend on live external services, agents, models, accounts, or
   credentials. Missing live external checks must not become conformance findings or review-gate failures.
 - Do not write memory. Report a reusable, verified finding only as a memory candidate.
@@ -286,7 +288,7 @@ Specification revision: <n>
 
 ## Notes
 
-<validated stability omissions, memory candidate or None, and confirmation of what was written and run>
+<validated stability omissions, memory candidate or None, complete-suite status, and what was written and run>
 
 Review path: `.ai/reviews/review-<task-slug>.md`
 ```
@@ -310,8 +312,11 @@ Fill the sections as follows:
    recommendations when it does not. Write `None` when there is nothing to show, and add that the gate prevented
    code review when it did.
 3. `Notes`: each validated stability omission in one line with its uncovered scenario, rationale, and evidence
-   location; any proposed memory candidate; and confirmation that no file other than the review artifact was
-   written and no project code, tests, formatters, or migrations ran.
+   location; any proposed memory candidate; the complete-suite status; and confirmation that no file other than
+   the review artifact was written and no project code, tests, formatters, or migrations ran. When the review
+   passes as defined under `Skill routing` in the [project guidelines](../../guidelines.md), state that the
+   complete suite run with `make project@test` is pending and must be started separately. Otherwise, state that it
+   remains pending until the review-pass criteria there are met.
 
 Keep the traceability matrix and the review-set inventory internal. Do not add a scope, coverage, or inventory
 section to the response.
