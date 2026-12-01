@@ -87,10 +87,11 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 DATABASES = {
     'default': env.db('APP_DB_URL', default='postgres://localhost', engine='django.db.backends.postgresql'),
 }
-DATABASES['default']['CONN_MAX_AGE'] = 60 * 5
 database_options = DATABASES['default'].get('OPTIONS') or {}
 database_options['application_name'] = get_db_connection_app_name()
+database_options['pool'] = {'min_size': 1, 'max_size': 4, 'timeout': 5}
 DATABASES['default']['OPTIONS'] = database_options
+DATABASES['default']['CONN_HEALTH_CHECKS'] = True
 
 
 # Cache and session

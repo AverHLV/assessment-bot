@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core.management.base import BaseCommand
+from django.db import connections
 
 import uvloop
 
@@ -16,6 +17,7 @@ class Command(BaseCommand):
     help = 'Start the Discord bot'
 
     def handle(self, *args, **options):
+        connections.close_all()
         asyncio.run(self.handle_async(), debug=settings.DEBUG, loop_factory=uvloop.new_event_loop)
 
     async def handle_async(self, delay: int = 10) -> None:
